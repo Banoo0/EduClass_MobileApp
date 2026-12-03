@@ -1,5 +1,4 @@
 import { useUnread } from '../../context/UnreadContext';
-import { FloatingSafeAreaView } from '../../components/FloatingTabBar';
 import { useAppTheme } from '../../context/ThemeContext';
 import AppBackdrop from '../../components/AppBackdrop';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -129,7 +128,7 @@ export default function PrivateChatScreen({ route, navigation }) {
   const name = selecting ? 'Pilih siswa' : teacher ? partner?.student_nama || 'Siswa' : klass?.teacher_nama || 'Guru pengampu';
 
   return (
-    <FloatingSafeAreaView style={s.safe} edges={['top']}><AppBackdrop />
+    <SafeAreaView style={s.safe} edges={['top', 'bottom', 'left', 'right']}><AppBackdrop />
       <KeyboardAvoidingView
         style={s.keyboardArea}
         behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
@@ -239,7 +238,7 @@ export default function PrivateChatScreen({ route, navigation }) {
           </>
         )}
       </KeyboardAvoidingView>
-    </FloatingSafeAreaView>
+    </SafeAreaView>
   );
 }
 

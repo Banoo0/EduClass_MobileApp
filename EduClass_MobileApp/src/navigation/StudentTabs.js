@@ -5,7 +5,6 @@ import { ThemeProvider as NavigationThemeProvider, useTheme as useNavigationThem
 import { renderFocusedTabScene } from '../components/FocusedTabScene';
 import { useAppTheme } from '../context/ThemeContext';
 import FloatingTabBar, { FloatingDockProvider } from '../components/FloatingTabBar';
-import PrivateChatScreen from '../screens/shared/PrivateChatScreen';
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -61,7 +60,6 @@ function KelasNavigator() {
         name="DaftarPertemuan"
         component={StudentMeetingListScreen}
       />
-      <KelasStack.Screen name="ChatPribadi" component={PrivateChatScreen} />
     </KelasStack.Navigator>
   );
 }

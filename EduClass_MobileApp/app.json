@@ -1,13 +1,30 @@
+
 {
   "expo": {
     "name": "EduClass",
     "slug": "educlass",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
     "plugins": [
       "expo-font",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "cf6b4a80-1034-4727-8a5c-2da1d79d44df"
+      }
+    },
+    "android": {
+      "package": "com.banoosteam.educlass",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#3B82F6"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

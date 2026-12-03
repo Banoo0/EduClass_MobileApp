@@ -37,12 +37,20 @@ export async function fetchReminderData(uid, role, now = new Date()) {
       const sub = task.submission; const due = dateOf(task.deadline_at || task.deadline);
       if(sub?.status === 'dinilai') add(`grade-${task.id}`, 'Tugas sudah dinilai', `${task.judul} • Nilai ${sub.nilai ?? '-'}`, sub.updated_at || sub.submitted_at);
       else if(sub?.status === 'perlu_revisi') add(`revision-${task.id}`, 'Perlu revisi', task.judul, sub.updated_at || sub.submitted_at);
-      else if(!sub) {
-        add(`task-${task.id}`, 'Tugas belum dikumpulkan', task.judul, task.created_at);
-        if(Number.isFinite(due.getTime()) && due > now) for(const offset of [7,5,3]) {
+      if(!sub || sub.status === 'perlu_revisi') {
+        if(!sub) add(`task-${task.id}`, 'Tugas belum dikumpulkan', task.judul, task.created_at);
+        if(Number.isFinite(due.getTime()) && due > now) for(const offset of [7,5,3,1]) {
           const date = atEvening(due,offset); const title = `Pengingat tugas H-${offset}`; const body = `${task.judul} • Tenggat ${label(due)}`;
-          if(date > now) reminders.push({id:`task-${task.id}-${offset}`,title,body,date});
+          if(date > now && date < due) reminders.push({id:`task-${task.id}-${offset}`,title,body,date});
           else if(date.toDateString() === now.toDateString()) add(`due-${task.id}-${offset}`,title,body,date);
+        }
+        if(Number.isFinite(due.getTime()) && due > now) {
+          const hour = new Date(due.getTime()-3600000);
+          const ten = new Date(due.getTime()-600000);
+          const body = `${task.judul} • Tenggat ${due.toLocaleString('id-ID')}`;
+          if(hour > now) reminders.push({id:`task-${task.id}-1h`,title:'Deadline tugas 1 jam lagi',body,date:hour});
+          if(ten > now) reminders.push({id:`task-${task.id}-10m`,title:'Deadline tugas 10 menit lagi',body,date:ten});
+          reminders.push({id:`task-${task.id}-due`,title:'Tenggat tugas sekarang',body,date:due});
         }
       }
     }

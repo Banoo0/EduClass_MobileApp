@@ -70,7 +70,8 @@ export default function RootNavigator() {
       ) : (
         <Stack.Screen name="SiswaApp" component={StudentTabs} />
       )}
-      {session && profile ? <><Stack.Screen name="ChatInbox" component={ChatInboxScreen} /><Stack.Screen name="ChatLangsung" component={PrivateChatScreen} /></> : null}
+      {session && profile ? <><Stack.Screen name="ChatInbox" component={ChatInboxScreen} /><Stack.Screen name="ChatLangsung" component={PrivateChatScreen} />
+        <Stack.Screen name="ChatPribadi" component={PrivateChatScreen} /></> : null}
     </Stack.Navigator>
   );
 }
