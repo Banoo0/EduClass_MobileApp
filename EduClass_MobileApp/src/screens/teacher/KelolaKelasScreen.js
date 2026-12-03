@@ -1,3 +1,5 @@
+// EduClass final polish v1
+import { ScreenSkeleton, ScreenStatus } from '../../components/FinalPolishUI';
 import { FloatingSafeAreaView } from '../../components/FloatingTabBar';
 import { useAppTheme } from '../../context/ThemeContext';
 import AppBackdrop from '../../components/AppBackdrop';
@@ -1060,6 +1062,7 @@ export default function KelolaKelasScreen({ navigation }) {
         title="Kelola Kelas"
         onAvatarPress={() => navigation.navigate('Profil')}
       />
+      <ScreenStatus onRefresh={() => loadClasses(true)} refreshing={refreshing || loading} />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -1188,10 +1191,7 @@ export default function KelolaKelasScreen({ navigation }) {
         </View>
 
         {loading ? (
-          <View style={styles.loading}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loadingText}>Memuat daftar kelas...</Text>
-          </View>
+          <ScreenSkeleton variant="list" />
         ) : currentClasses.length === 0 ? (
           <View style={styles.emptyCard}>
             <Ionicons

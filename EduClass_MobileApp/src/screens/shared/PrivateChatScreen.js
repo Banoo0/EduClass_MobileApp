@@ -1,3 +1,6 @@
+// EduClass final polish v1
+import { ScreenStatus, ScreenSkeleton, ActionToast, useOffline } from '../../components/FinalPolishUI';
+import { messageDate, dayKey, dateTitle, MessageDivider, MessageMeta } from '../../components/ChatPolish';
 import { useUnread } from '../../context/UnreadContext';
 import { useAppTheme } from '../../context/ThemeContext';
 import AppBackdrop from '../../components/AppBackdrop';
@@ -44,12 +47,30 @@ export default function PrivateChatScreen({ route, navigation }) {
   const [focused, setFocused] = useState(false);
   const lock = useRef(false);
   const studentId = teacher ? partner?.student_id : uid;
-  const {markChat,readReady}=useUnread();
-  useEffect(()=>{if(focused&&ready&&readReady&&classId&&studentId)markChat(classId,studentId,rows);},[focused,ready,readReady,classId,studentId,rows,markChat]);
+  const {markChat,readReady,getUnreadIds}=useUnread();
+  const offline = useOffline();
+  const [loadedChatKey,setLoadedChatKey] = useState(null);
+  const [unreadMarker,setUnreadMarker] = useState(null);
+  const [chatFeedback,setChatFeedback] = useState(null);
+  const markerKey = useRef(null);
+  useEffect(() => {
+    const key = `${classId}_${studentId}`;
+    if (!focused || !ready || !readReady || !classId || !studentId || loadedChatKey !== key) return;
+    if (rows.length && markerKey.current !== key) {
+      const ids = getUnreadIds(classId,studentId,rows);
+      markerKey.current = key;
+      setUnreadMarker(ids.length ? { key, id: ids[ids.length-1], count: ids.length } : null);
+    }
+    markChat(classId,studentId,rows);
+  }, [focused,ready,readReady,classId,studentId,rows,loadedChatKey,getUnreadIds,markChat]);
 
   useFocusEffect(useCallback(() => {
     let active = true;
     setFocused(true);
+    markerKey.current = null;
+    setUnreadMarker(null);
+    setChatFeedback(null);
+    setLoadedChatKey(null);
     setLoading(true);
     setError('');
     setKlass(null);
@@ -90,10 +111,12 @@ export default function PrivateChatScreen({ route, navigation }) {
   useEffect(() => {
     setRows([]);
     setReady(false);
+    setLoadedChatKey(null);
     if (!focused || !klass || !studentId || !classId) return;
     const q = query(collection(db, 'classes', classId, 'private_chats', studentId, 'messages'), orderBy('created_at', 'desc'), limit(100));
-    return onSnapshot(q, snap => {
-      setRows(snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), pending: d.metadata.hasPendingWrites })));
+    return onSnapshot(q, { includeMetadataChanges: true }, snap => {
+      setRows(snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), pending: d.metadata.hasPendingWrites, confirmed: !d.metadata.hasPendingWrites && !d.metadata.fromCache })));
+      setLoadedChatKey(`${classId}_${studentId}`);
       setReady(true);
       setError('');
     }, e => {
@@ -105,7 +128,7 @@ export default function PrivateChatScreen({ route, navigation }) {
 
   async function send() {
     const isi = draft.trim();
-    if (!ready || !isi || !studentId || lock.current) return;
+    if (offline || !ready || !isi || !studentId || lock.current) return;
     lock.current = true;
     setSending(true);
     setError('');
@@ -118,6 +141,7 @@ export default function PrivateChatScreen({ route, navigation }) {
       setDraft('');
     } catch (e) {
       setError(e.message || 'Pesan gagal dikirim.');
+      setChatFeedback({ text: 'Pesan gagal dikirim. Coba kembali.', tone: 'error' });
     } finally {
       lock.current = false;
       setSending(false);
@@ -160,10 +184,12 @@ export default function PrivateChatScreen({ route, navigation }) {
           <Ionicons name="chatbubbles-outline" size={23} color={colors.primary} />
         </View>
 
+        <ScreenStatus />
         {error ? <Text style={s.error}>{error}</Text> : null}
+        {chatFeedback ? <View style={{paddingHorizontal:12}}><ActionToast message={chatFeedback} /></View> : null}
 
         {loading ? (
-          <ActivityIndicator style={s.loading} color={colors.primary} />
+          <View style={{padding:16}}><ScreenSkeleton variant="inbox" count={3} /></View>
         ) : !klass ? null : selecting ? (
           <FlatList
             data={members}
@@ -183,7 +209,7 @@ export default function PrivateChatScreen({ route, navigation }) {
           />
         ) : (
           <>
-            {!ready && !error ? <ActivityIndicator style={s.subLoading} color={colors.primary} /> : null}
+            {!ready && !error ? <View style={{paddingHorizontal:16}}><ScreenSkeleton variant="inbox" count={2} /></View> : null}
             <FlatList
               inverted
               style={s.chatList}
@@ -192,15 +218,20 @@ export default function PrivateChatScreen({ route, navigation }) {
               contentContainerStyle={s.list}
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={ready ? <Text style={[s.muted, s.emptyText]}>Belum ada pesan. Mulai percakapan!</Text> : null}
-              renderItem={({ item }) => {
+              renderItem={({ item, index }) => {
                 const mine = item.sender_id === uid;
-                const date = item.created_at?.toDate?.();
+                const date = messageDate(item.created_at);
+                const older = messageDate(rows[index+1]?.created_at);
+                const showDate = !!date && dayKey(date) !== dayKey(older);
+                const showUnread = unreadMarker?.key === `${classId}_${studentId}` && unreadMarker?.id === item.id;
                 return (
-                  <View style={[s.bubble, mine ? s.mine : s.other]}>
-                    <Text style={s.message}>{item.isi}</Text>
-                    <Text style={s.time}>
-                      {item.pending ? 'Mengirim…' : date ? date.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}
-                    </Text>
+                  <View>
+                    {showDate ? <MessageDivider title={dateTitle(date)} /> : null}
+                    {showUnread ? <MessageDivider unread title={`${unreadMarker.count} pesan baru saat dibuka`} /> : null}
+                    <View style={[s.bubble, mine ? s.mine : s.other]}>
+                      <Text style={s.message}>{item.isi}</Text>
+                      <MessageMeta date={date} mine={mine} pending={item.pending} confirmed={item.confirmed} />
+                    </View>
                   </View>
                 );
               }}
@@ -228,9 +259,9 @@ export default function PrivateChatScreen({ route, navigation }) {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Kirim pesan"
-                disabled={!ready || !draft.trim() || sending}
+                disabled={offline || !ready || !draft.trim() || sending}
                 onPress={send}
-                style={[s.send, (!ready || !draft.trim() || sending) && s.sendDisabled]}
+                style={[s.send, (offline || !ready || !draft.trim() || sending) && s.sendDisabled]}
               >
                 <Ionicons name="send" size={21} color="white" />
               </Pressable>

@@ -1,3 +1,4 @@
+// EduClass final polish v1
 import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '../context/ThemeContext';
 
@@ -14,10 +15,9 @@ export default function UnreadBadge({
   style,
   textStyle,
 }) {
-  const value = normalizeCount(count);
-  if (!value && variant !== 'dot') return null;
-
   const { colors } = useAppTheme();
+  const value = normalizeCount(count);
+  if (!value) return null;
   const styles = makeStyles(colors);
   const baseStyle = [styles.base, styles[variant] || styles.icon, floating && styles.floating, style];
 

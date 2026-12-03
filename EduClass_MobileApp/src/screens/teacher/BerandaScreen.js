@@ -1,3 +1,5 @@
+// EduClass final polish v1
+import { ScreenSkeleton, ScreenStatus } from '../../components/FinalPolishUI';
 import { FloatingSafeAreaView } from '../../components/FloatingTabBar';
 import { useAppTheme } from '../../context/ThemeContext';
 import AppBackdrop from '../../components/AppBackdrop';
@@ -88,8 +90,7 @@ export default function BerandaScreen({ navigation }) {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await load();
-    setRefreshing(false);
+    try { await load(); } catch (e) { setError(e.message || 'Gagal memperbarui Beranda.'); } finally { setRefreshing(false); }
   }, [load]);
 
   const now = dayjs();
@@ -100,11 +101,10 @@ export default function BerandaScreen({ navigation }) {
   return (
     <FloatingSafeAreaView style={styles.safe} edges={['top']}><AppBackdrop />
       <DashboardHeader variant="guru" title="Beranda" onAvatarPress={() => navigation.navigate('Profil')} />
+      <ScreenStatus onRefresh={onRefresh} refreshing={refreshing || loading} />
 
       {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} size="large" />
-        </View>
+        <ScreenSkeleton variant="dashboard" />
       ) : (
         <ScrollView
           contentContainerStyle={styles.scroll}

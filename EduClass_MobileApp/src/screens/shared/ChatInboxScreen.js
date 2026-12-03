@@ -1,3 +1,5 @@
+// EduClass final polish v1
+import { ScreenSkeleton, ScreenStatus } from '../../components/FinalPolishUI';
 import UnreadBadge from '../../components/UnreadBadge';
 import { useUnread } from '../../context/UnreadContext';
 import { FloatingSafeAreaView } from '../../components/FloatingTabBar';
@@ -38,10 +40,11 @@ export default function ChatInboxScreen({ navigation }) {
         <Text style={s.title}>Chat pribadi</Text>
       </View>
 
+      <ScreenStatus />
       {error ? <Text style={s.error}>{error}</Text> : null}
 
       {loading ? (
-        <ActivityIndicator color={colors.primary} style={{ marginTop: 12 }} />
+        <View style={{padding:16}}><ScreenSkeleton variant="inbox" /></View>
       ) : (
         <FlatList
           data={sorted}

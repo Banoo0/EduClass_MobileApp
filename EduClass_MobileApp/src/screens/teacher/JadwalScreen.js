@@ -1,3 +1,5 @@
+// EduClass final polish v1
+import { ScreenSkeleton, ScreenStatus } from '../../components/FinalPolishUI';
 import { useCallback, useMemo, useState, useRef } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -62,11 +64,12 @@ export default function JadwalScreen({ navigation }) {
     <FloatingSafeAreaView style={styles.safe} edges={['top']}>
       <AppBackdrop />
       <DashboardHeader variant="guru" title="Jadwal" onAvatarPress={() => navigation.navigate('Profil')} />
+      <ScreenStatus onRefresh={() => loadMeetings(true)} refreshing={refreshing || loading} />
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadMeetings(true)} tintColor={colors.primary} />}>
         <MonthlyCalendar selectedDateKey={selectedKey} onChange={(key) => { const [y,m,d] = key.split('-').map(Number); setSelectedDate(new Date(y,m-1,d)); }} dateMarkers={markers} />
         <Text style={styles.heading}>{heading}</Text>
         <FormAlert message={error} />
-        {loading ? <ActivityIndicator style={{ padding: 28 }} color={colors.primary} /> : selectedMeetings.length === 0 ? (
+        {loading ? <ScreenSkeleton variant="list" /> : selectedMeetings.length === 0 ? (
           <View style={styles.empty}><Ionicons name="calendar-clear-outline" size={28} color={colors.textMuted} /><Text style={styles.emptyTitle}>Belum ada pertemuan</Text><Text style={styles.muted}>Buat pertemuan melalui Kelola Kelas.</Text></View>
         ) : selectedMeetings.map((meeting) => {
           const klass = meeting.classes || {};

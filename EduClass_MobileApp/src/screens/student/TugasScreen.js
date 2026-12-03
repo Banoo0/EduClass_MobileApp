@@ -1,3 +1,5 @@
+// EduClass final polish v1
+import { ScreenSkeleton, ScreenStatus } from '../../components/FinalPolishUI';
 import { FloatingSafeAreaView } from '../../components/FloatingTabBar';
 import { useAppTheme } from '../../context/ThemeContext';
 import AppBackdrop from '../../components/AppBackdrop';
@@ -33,11 +35,12 @@ export default function TugasScreen({ navigation }) {
   useFocusEffect(useCallback(() => { load(); }, [load]));
   return <FloatingSafeAreaView style={styles.safe} edges={['top']}><AppBackdrop />
     <DashboardHeader variant="siswa" title="Tugas" onAvatarPress={() => navigation.getParent()?.navigate('Profil')} />
+      <ScreenStatus onRefresh={() => load(true)} refreshing={refreshing || loading} />
     <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary} />}>
       
       
       <FormAlert message={error} />
-      {loading ? <ActivityIndicator color={colors.primary} style={styles.loading} /> : rows.length ? rows.map((item) => <TaskCard key={item.id} subject={item.class?.nama_mapel || item.class_nama} kelas={item.class?.rombel} title={item.judul} dueAt={item.deadline} teacher={item.teacher_nama} info={item.submission ? ({dikumpulkan:'Terkumpul',dinilai:'Dinilai',perlu_revisi:'Perlu revisi'}[item.submission.status] || item.submission.status) : 'Belum dikumpulkan'} infoIcon="cloud-upload-outline" onDetail={() => navigation.navigate('DetailTugas', { assignmentId: item.id })} onSubmit={!item.submission || item.submission.status === 'perlu_revisi' ? () => navigation.navigate('UploadTugas', { assignmentId: item.id }) : undefined} style={styles.card} />) : <EmptyState icon="document-text-outline" text="Belum ada tugas" />}
+      {loading ? <ScreenSkeleton variant="list" /> : rows.length ? rows.map((item) => <TaskCard key={item.id} subject={item.class?.nama_mapel || item.class_nama} kelas={item.class?.rombel} title={item.judul} dueAt={item.deadline} teacher={item.teacher_nama} info={item.submission ? ({dikumpulkan:'Terkumpul',dinilai:'Dinilai',perlu_revisi:'Perlu revisi'}[item.submission.status] || item.submission.status) : 'Belum dikumpulkan'} infoIcon="cloud-upload-outline" onDetail={() => navigation.navigate('DetailTugas', { assignmentId: item.id })} onSubmit={!item.submission || item.submission.status === 'perlu_revisi' ? () => navigation.navigate('UploadTugas', { assignmentId: item.id }) : undefined} style={styles.card} />) : <EmptyState icon="document-text-outline" text="Belum ada tugas" />}
     </ScrollView>
   </FloatingSafeAreaView>;
 }

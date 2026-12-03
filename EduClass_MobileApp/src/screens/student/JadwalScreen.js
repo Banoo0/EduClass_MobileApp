@@ -1,3 +1,5 @@
+// EduClass final polish v1
+import { ScreenSkeleton, ScreenStatus } from '../../components/FinalPolishUI';
 import { FloatingSafeAreaView } from '../../components/FloatingTabBar';
 import { useAppTheme } from '../../context/ThemeContext';
 import AppBackdrop from '../../components/AppBackdrop';
@@ -476,6 +478,7 @@ export default function JadwalScreen({ navigation }) {
         title="Jadwal"
         onAvatarPress={() => navigation.navigate('Profil')}
       />
+      <ScreenStatus onRefresh={refreshAll} refreshing={refreshing || assignmentLoading || loading} />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -542,13 +545,7 @@ export default function JadwalScreen({ navigation }) {
 
         {/* JADWAL DAN STATUS LOADING */}
         {loading ? (
-          <View style={styles.loading}>
-            <ActivityIndicator
-              size="large"
-              color={colors.primary}
-            />
-            
-          </View>
+          <ScreenSkeleton variant="list" />
         ) : selectedSchedules.length === 0 ? (
           <View style={styles.emptyCard}>
             <View style={styles.emptyIcon}>
